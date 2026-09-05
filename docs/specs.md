@@ -1,5 +1,5 @@
 # Stack Machine Specifification and Instructions 
-
+The architecture, addressing modes and instruction set of the stack machine.
 ## Architecture
 
 The core execution engine `STACK_MACHINE` in `stack_machine.py` emulates a machine with a stack on which various operations can be executed.
