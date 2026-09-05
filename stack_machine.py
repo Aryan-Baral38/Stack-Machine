@@ -21,7 +21,6 @@ class STACK_MACHINE:
         self.input_buffer = []
         self.output_buffer = []
         self.labels = {}
-        self.flags = {"zero": 0, "minus" : 0, "even": 0}
         self.PC = 0 
     
     
@@ -95,7 +94,9 @@ class STACK_MACHINE:
             self.error(f"<{arg_label}> Label doesnt exist" )
         if self.call_SP >= len(self.call_stack):
             self.error("Call Stack Overflow", "call_stack_overflow")
-
+        
+        # Dont be confused:
+        # By the time this function is called, the SP already points to the next token (return adress)
         self.call_stack[self.call_SP] = self.PC 
         self.call_SP += 1
         self.PC = self.labels[arg_label] + 1
@@ -294,6 +295,7 @@ class Execution(STACK_MACHINE):
     def line_no(self):
         return self.parsed_instructions[self.PC][0]
 
+    # map labels to their location in the list of instruction
     def map_labels(self):
         pos = 0
         while pos < self.no_of_instructions:

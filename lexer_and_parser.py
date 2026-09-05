@@ -133,6 +133,8 @@ class Parser:
 
     def error(self, error_msg, code = "None"):
         disp = ''
+        line_no = self.current_token[1]
+        col_no = self.currnet_token[2]
         match code:
 
             case "None":
@@ -166,8 +168,8 @@ class Parser:
                 disp = "use prefix * for memory address or @a for variable address"
 
         print("Parse Error:", error_msg,f":{disp}:","on", "line",
-               self.current_token[1], "col",
-               self.current_token[2])
+               line_no, "col",
+               col_no)
 
         sys.exit()
 
