@@ -268,7 +268,10 @@ class STACK_MACHINE:
             
           
         #print("output buffer: ", self.output_buffer)
-        print("variables " , self.variables)
+        print("variables:")
+        for i in range(len(self.variables)):
+            if self.variables[i] != 'NaN':
+                print(f"@a{i} = {self.variables[i]}" )
         sys.exit()
     
     def error(self, error_msg, code = None):

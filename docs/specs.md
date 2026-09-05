@@ -85,6 +85,26 @@ GE              [1]
 * Loads a value form variable (eg. `@a1`) or stack memory (eg. `*12`) onto the stack.
 ### `STORE` 
 * Pops the top of the stack and stores it into a variable or memory locaiton.
+* Eg.
+```
+if @a1 = 11
+
+instruction     stack
+PUSH 11         [11]
+STORE @a1       []   (@a1 = 11)
+PUSH 10         [10]
+PUSH 20         [10, 20]
+DUP             [10, 20, 20]
+LOAD @a1        [10, 20, 20, 11]
+ADD             [10, 20, 31]
+STORE *0        [31, 20]
+STORE @a1       [31] (@a1 = 20)
+
+Final stack = [31]
+@a1 = 20 
+
+
+```
 
 ## 4.CONTROL FLOW AND SUBROUTINES 
 ### `JMP <label>`

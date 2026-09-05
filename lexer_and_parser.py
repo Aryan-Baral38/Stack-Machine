@@ -134,7 +134,7 @@ class Parser:
     def error(self, error_msg, code = "None"):
         disp = ''
         line_no = self.current_token[1]
-        col_no = self.currnet_token[2]
+        col_no = self.current_token[2]
         match code:
 
             case "None":
