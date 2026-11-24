@@ -1,17 +1,24 @@
+
+
+// Factorial using recursion
+
 stack_size 30
-push 4
+push 5         // find factorial of 5
 call <fact>
 halt
 
 <fact>
-  dup
-  jz <base>
-  dup
-  dcr 
-  call <fact>
-  mul
+  dup          // duplicate top because jumps pop the stack
+  jz <base>    // base case: check if n == 0
+
+    
+  dup          // stack [..., n, n] 
+  dcr          // compute n -1: [..., n, n-1] 
+  call <fact>  // returns and push fact(n-1): [..., n, fact(n-1)]
+  mul          // compute n * fact(n-1)
   ret 
 <base>
-  pop 
-  push 1
-  ret
+  pop         // remove 0 from stack
+  push 1      // because 0! = 1 
+  ret         
+

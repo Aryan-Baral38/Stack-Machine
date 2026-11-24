@@ -74,12 +74,12 @@ SUB             [-2]
 * Example:
 ```
 instruction     stack 
-PUSH 10         [10]jj
+PUSH 10         [10]
 PUSH 12         [10, 12]
 GE              [1]
 ```
 
-## 3.MEMORY ACCESS
+## 3.MEMORY AND VARIABLE ACCESS
 * Includes instructions to load form or store to persistent memory as well as random access to the evaluation stack.
 ### `LOAD`
 * Loads a value form variable (eg. `@a1`) or stack memory (eg. `*12`) onto the stack.
@@ -87,8 +87,6 @@ GE              [1]
 * Pops the top of the stack and stores it into a variable or memory locaiton.
 * Eg.
 ```
-if @a1 = 11
-
 instruction     stack
 PUSH 11         [11]
 STORE @a1       []   (@a1 = 11)
@@ -101,9 +99,7 @@ STORE *0        [31, 20]
 STORE @a1       [31] (@a1 = 20)
 
 Final stack = [31]
-@a1 = 20 
-
-
+@a1 = 20
 ```
 
 ## 4.CONTROL FLOW AND SUBROUTINES 

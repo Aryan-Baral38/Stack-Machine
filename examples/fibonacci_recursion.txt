@@ -1,12 +1,12 @@
 stack_size 50
 
-push 10  
+push 10 // 10th fibonaci number 
 call <fib>
 halt
 
 <fib>
   dup
-  jz <base_0>
+  jz <base_0> //base case
 
   dup
   push 1
