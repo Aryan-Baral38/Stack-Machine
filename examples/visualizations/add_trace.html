@@ -29,7 +29,7 @@ input{flex:1}
 <section><h2>Stack</h2><div id="stack"></div></section>
 <section><h2>Variables</h2><div id="vars"></div><h2>Call stack</h2><div id="calls"></div></section></main>
 <script>
-const D = {"source": ["stack_size 10 // stack", "PUSH 10       // [10]", "PUSH 5        // [10, 5]", "ADD           // [15]", "HALT"], "size": 10, "trace": [{"text": "start", "line": 0, "error": null, "sp": 0, "stack": [], "vars": {}, "calls": []}, {"text": "PUSH 10", "line": 2, "error": null, "sp": 1, "stack": ["10.0"], "vars": {}, "calls": []}, {"text": "PUSH 5", "line": 3, "error": null, "sp": 2, "stack": ["10.0", "5.0"], "vars": {}, "calls": []}, {"text": "ADD", "line": 4, "error": null, "sp": 1, "stack": ["15.0"], "vars": {}, "calls": []}, {"text": "HALT", "line": 5, "error": null, "sp": 1, "stack": ["15.0"], "vars": {}, "calls": []}]};
+const D = {"source": ["stack_size 10 // stack", "PUSH 10       // [10]", "PUSH 5        // [10, 5]", "ADD           // [15]", "HALT"], "size": 10, "trace": [{"text": "start", "line": 0, "error": null, "sp": 0, "stack": [], "vars": {}, "calls": []}, {"text": "PUSH 10", "line": 2, "error": null, "sp": 1, "stack": ["10"], "vars": {}, "calls": []}, {"text": "PUSH 5", "line": 3, "error": null, "sp": 2, "stack": ["10", "5"], "vars": {}, "calls": []}, {"text": "ADD", "line": 4, "error": null, "sp": 1, "stack": ["15"], "vars": {}, "calls": []}, {"text": "HALT", "line": 5, "error": null, "sp": 1, "stack": ["15"], "vars": {}, "calls": []}]};
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => Object.assign(document.createElement(tag), {textContent: text, className: cls || ""});
 let n = 0, timer = null;

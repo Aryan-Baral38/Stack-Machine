@@ -42,8 +42,6 @@ Output is `Evaluated value:  15.0 at address 0`
 
 ### Visualization
 
-Or To create a visualization tracing each operation, run `python visualizer.py example/add.txt`. This will automatically create and open a visualizer trace the program step by step.
+To visualizatize each operation, run `python visualizer.py example/add.txt`. This will automatically create and open a visualizer to trace the program step by step.
 
-Other example programs can be run in a similar way using
-
-`python stack_machine.py examples/<program_name.txt>`
+![Execution Pipeline](images/stack_trace.JPG)
