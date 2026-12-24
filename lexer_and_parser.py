@@ -27,9 +27,17 @@ IMPORTANT PATTERNS:
 
 import re
 import sys
+from typing import NoReturn
+
+# types
+# token = (atom_number, line_number, column_number, atom)
+Token = tuple[int, int, int, str]
+Operand = int | str | None
+Instruction = tuple[int, str, Operand]  # instruction = (line_no, opcode, operand)
+
 
 # these operations do not require operands
-noinput_operations = {
+noinput_operations: set[str] = {
     "ADD",
     "SUB",
     "MUL",
@@ -54,12 +62,12 @@ noinput_operations = {
 }
 
 # these operations require operand
-input_operations = {"SHR", "SHL", "PUSH", "STACK_SIZE"}
-control_flow = {"JMP", "JZ", "JNZ"}
-subroutine = {"CALL", "RET"}
-address_input_operation = {"STORE", "LOAD"}
+input_operations: set[str] = {"SHR", "SHL", "PUSH", "STACK_SIZE"}
+control_flow: set[str] = {"JMP", "JZ", "JNZ"}
+subroutine: set[str] = {"CALL", "RET"}
+address_input_operation: set[str] = {"STORE", "LOAD"}
 
-all_operations = set.union(
+all_operations: set[str] = set.union(
     noinput_operations,
     input_operations,
     address_input_operation,
@@ -73,31 +81,17 @@ all_operations = set.union(
 """
 
 
-def get_filename(debugging=False):
-    # print("list of args: " , sys.argv)
-    filename = "None"
-
-    if not debugging:
-        try:
-            if len(sys.argv) != 2:
-                print("len of argv != 2")
-                raise ValueError
-            filename = sys.argv[1]
-
-        except ValueError:
-            sys.exit("File read error")
-    else:
-        ## __________!! TEST ONLY !!______________
-        # for debugging
-        filename = "/workspaces/175494904/conj/testcode1.txt"
-        # filename = "testcode2.txt"
-        ##________________________________________
-    if filename != "None":
-        return filename
+def get_filename(debugging: bool = False) -> str:
+    if debugging:
+        return "/workspaces/175494904/conj/testcode1.txt"
+    if len(sys.argv) != 2:
+        print("len of argv != 2")
+        sys.exit("File read error")
+    return sys.argv[1]
 
 
-def lexer(filename):
-    tokens = []
+def lexer(filename: str) -> list[Token]:
+    tokens: list[Token] = []
 
     if not filename.endswith(".txt"):
         sys.exit("Enter filename.txt as file")
@@ -107,8 +101,7 @@ def lexer(filename):
         token_pos = 0
         for line in file:
             line = line.strip()
-            line = line.split("//", 1)[0].rstrip()
-
+            line = line.split("//", 1)[0].rstrip()  # removing the comments
             if line != "":
                 new_tokens = list(line.split())
                 # print("line read: ", new_tokens)
@@ -122,7 +115,7 @@ def lexer(filename):
 
 
 class Parser:
-    def __init__(self, tokens):
+    def __init__(self, tokens: list[Token]) -> None:
         # single token format: (token_no, line_no, col_no, atom)
         self.tokens = tokens
         self.no_of_tokens = len(tokens)
@@ -132,7 +125,7 @@ class Parser:
         self.stack_size = 0
 
     # returns an atom and advance the position
-    def consume(self):
+    def consume(self) -> str:
         if self.pos > self.no_of_tokens:
             self.error("Out of Bounds, token pointer greater than the no of tokens")
         parsing_atom = self.current_token[3]
@@ -141,17 +134,63 @@ class Parser:
 
     # returns the current token(not atom)
     @property
-    def current_token(self):
-        if self.pos < len(self.tokens):
-            return self.tokens[self.pos]
-        return None
+    def current_token(self) -> Token:
+        return self.tokens[self.pos]
 
     @property
-    def current_atom(self):
+    def current_atom(self) -> str:
         if self.pos < len(self.tokens):
             return self.tokens[self.pos][3]
+        return ""
 
-    def error(self, error_msg, code="None"):
+    # returns the next atom
+    def peek(self) -> str:
+        if self.pos + 1 < self.no_of_tokens:
+            return self.tokens[self.pos + 1][3]
+        return ""
+
+    @property
+    def previous_atom(self) -> str:
+        if self.pos > 0 and self.pos <= self.no_of_tokens:
+            return self.tokens[self.pos - 1][3]
+        return ""
+
+    def opcode_recognized(self) -> None:
+        atom = self.current_token[3]
+        if not atom in all_operations:
+            if self.previous_atom.upper() in input_operations:
+                self.error("Expected an operand after", "throw_previous")
+            if atom.isdigit():
+                if self.previous_atom.isdigit():
+                    self.error("Too many operands", "too_many_operands")
+                if self.previous_atom in noinput_operations:
+                    self.error("Unwanted Operand")
+            self.error("Invalid Opcode")
+
+    def is_label(self, atom: str) -> tuple[bool, str | None]:
+        matches = re.search(r"^<([\w]+)>$", atom)
+        if matches:
+            return (True, matches.group(1))
+        matches = re.search(r"^(<.+>|<.+|.+>|<>)", atom)
+        if matches:
+            self.error(f"Invalid label name {matches.group(1)}")
+        return (False, None)
+
+    def is_valid_address(self, token: str) -> tuple[str, int | None]:
+        if not token:
+            return ("invalid", None)
+
+        matches_var = re.search(r"^@a|A(\d+)$", token)
+        matches_mem = re.search(r"^\*(\d+)$", token)
+
+        if matches_var:
+            return ("var", int(matches_var.group(1)))
+        elif matches_mem:
+            return ("mem", int(matches_mem.group(1)))
+        else:
+            return ("invalid", None)
+
+    def error(self, error_msg: str, code: str = "None") -> NoReturn:
         disp = ""
         line_no = self.current_token[1]
         col_no = self.current_token[2]
@@ -192,54 +231,7 @@ class Parser:
 
         sys.exit()
 
-    # returns the next atom
-    def peek(self):
-        if self.pos + 1 < self.no_of_tokens:
-            return self.tokens[self.pos + 1][3]
-        return None
-
-    @property
-    def previous_atom(self):
-        if self.pos > 0 and self.pos <= self.no_of_tokens:
-            return self.tokens[self.pos - 1][3]
-        return None
-
-    def opcode_recognized(self):
-        atom = self.current_token[3]
-        if not atom in all_operations:
-            if self.previous_atom.upper() in input_operations:
-                self.error("Expected an operand after", "throw_previous")
-            if atom.isdigit():
-                if self.previous_atom.isdigit():
-                    self.error("Too many operands", "too_many_operands")
-                if self.previous_atom in noinput_operations:
-                    self.error("Unwanted Operand")
-            self.error("Invalid Opcode")
-
-    def is_label(self, atom):
-        matches = re.search(r"^<([\w]+)>$", atom)
-        if matches:
-            return (True, matches.group(1))
-        matches = re.search(r"^(<.+>|<.+|.+>|<>)", atom)
-        if matches:
-            self.error(f"Invalid label name {matches.group(1)}")
-        return (False, None)
-
-    def is_valid_address(self, token):
-        if not token:
-            return ("invalid", None)
-
-        matches_var = re.search(r"^@a|A(\d+)$", token)
-        matches_mem = re.search(r"^\*(\d+)$", token)
-
-        if matches_var:
-            return ("var", int(matches_var.group(1)))
-        elif matches_mem:
-            return ("mem", int(matches_mem.group(1)))
-        else:
-            return ("invalid", None)
-
-    def parse(self):
+    def parse(self) -> list[Instruction]:
         if not "HALT" in [x[3] for x in self.tokens]:
             self.error("HALT not found", "no_halt")
         parsed_instructions = []
@@ -374,7 +366,7 @@ class Parser:
                         self.error("Invalid memory address or variable format")
                     if float(next_atom).is_integer():
                         self.error(
-                            f"Missing variable(@a) or address(*) specifier",
+                            "Missing variable(@a) or address(*) specifier",
                             "missing_address_specifier",
                         )
                     self.error("Invalid operand error")
@@ -383,7 +375,7 @@ class Parser:
 
 
 if __name__ == "__main__":
-    file = get_filename(debugging=0)
+    file = get_filename()
     tokens = lexer(file)
     parser_obj = Parser(tokens)
     final_instructions = parser_obj.parse()

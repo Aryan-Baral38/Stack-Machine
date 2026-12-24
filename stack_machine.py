@@ -1,13 +1,14 @@
 # stack_machine.py
 import operator
 import sys
-from lexer_and_parser import lexer, Parser, get_filename
-from typing import Any
+from lexer_and_parser import lexer, Parser, get_filename, Instruction
+from collections.abc import Callable
+from typing import Any, NoReturn
 
 
 class STACK_MACHINE:
     def __init__(self, size):
-        self.SP = 0
+        self.SP: int = 0
         # print("SIZE:" ,size)
         self.stack_size: int = size
         self.address: list[Any] = ["NaN" for x in range(self.stack_size)]
@@ -15,12 +16,12 @@ class STACK_MACHINE:
         self.call_SP: int = 0
         self.no_of_var: int = 10
         self.variables: list[Any] = ["NaN"] * self.no_of_var
-        self.input_buffer = []
-        self.output_buffer = []
-        self.labels = {}  # map of the position of each label
-        self.PC = 0
+        self.input_buffer: list[int] = []
+        self.output_buffer: list[int] = []
+        self.labels: dict[str, int] = {}  # map of the position of each label
+        self.PC: int = 0
 
-    def inrSP(self):
+    def inrSP(self) -> None:
         if self.SP < self.stack_size:
             self.SP += 1
         else:
@@ -28,19 +29,19 @@ class STACK_MACHINE:
                 "Stack overflow, Stack pointer exceeds stack size", "stack_overflow"
             )
 
-    def dcrSP(self):
+    def dcrSP(self) -> None:
         if self.SP > 0:
             self.SP -= 1
         else:
             self.error("Stack underflow, Negative SP")
 
-    def JMP(self, arg_label):
+    def JMP(self, arg_label: str) -> None:
         if not arg_label in self.labels:
             self.error(f"<{arg_label}> Label doesnt exist")
 
         self.PC = self.labels[arg_label] + 1
 
-    def JNZ(self, arg_label):
+    def JNZ(self, arg_label: str) -> None:
         if not arg_label in self.labels:
             self.error(f"<{arg_label}> Label doesnt exist")
         a = self.POP()
@@ -56,7 +57,7 @@ class STACK_MACHINE:
         if a == 0:
             self.PC = self.labels[arg_label] + 1
 
-    def PUSH(self, value):
+    def PUSH(self, value: int | str) -> None:
         if isinstance(value, str) and value.startswith("@A"):
             value = self.read_variable(value)
         if self.SP >= self.stack_size:
@@ -65,7 +66,7 @@ class STACK_MACHINE:
         self.input_buffer.append(value)
         self.inrSP()
 
-    def POP(self):
+    def POP(self) -> int:
         if self.SP <= 0:
             self.error("Stack underflow", "stack_underflow")
         val = self.address[self.SP - 1]
@@ -74,25 +75,25 @@ class STACK_MACHINE:
         self.output_buffer.append(val)
         return val
 
-    def DUP(self):
+    def DUP(self) -> None:
         if self.SP < 1:
             self.error("Stack underflow, nothing to duplicate")
         self.PUSH(self.address[self.SP - 1])
 
-    def SWAP(self):
+    def SWAP(self) -> None:
         if self.SP < 2:
             self.error("Nothing to swap, Stack underflow")
         a = self.address[self.SP - 2]
         self.address[self.SP - 2] = self.address[self.SP - 1]
         self.address[self.SP - 1] = a
 
-    def OVER(self):
+    def OVER(self) -> None:
         if self.SP < 2:
             self.error("Stack underflow", "stack_overflow")
         self.PUSH(self.address[self.SP - 2])
 
     # sub-routines
-    def CALL(self, arg_label):
+    def CALL(self, arg_label: str) -> None:
         # print("Inside CALL")
         if arg_label not in self.labels:
             self.error(f"<{arg_label}> Label doesnt exist")
@@ -105,7 +106,7 @@ class STACK_MACHINE:
         self.call_SP += 1
         self.PC = self.labels[arg_label] + 1
 
-    def RET(self):
+    def RET(self) -> None:
         # print("call_stack", self.call_stack)
         # print("call_SP", self.call_SP)
         if self.call_SP == 0:
@@ -114,33 +115,33 @@ class STACK_MACHINE:
         self.PC = self.call_stack[self.call_SP]
 
     # Arithmetic and Logical operations
-    def binary_op(self, op_func):
+    def binary_op(self, op_func) -> None:
         b = self.POP()
         a = self.POP()
         self.PUSH(op_func(a, b))
 
-    def ADD(self):
+    def ADD(self) -> None:
         self.binary_op(operator.add)
 
-    def SUB(self):
+    def SUB(self) -> None:
         self.binary_op(operator.sub)
 
-    def MUL(self):
+    def MUL(self) -> None:
         self.binary_op(operator.mul)
 
-    def DIV(self):
+    def DIV(self) -> None:
         self.binary_op(operator.floordiv)
 
-    def MOD(self):
+    def MOD(self) -> None:
         self.binary_op(operator.mod)
 
-    def AND(self):
+    def AND(self) -> None:
         self.binary_op(operator.and_)
 
-    def OR(self):
+    def OR(self) -> None:
         self.binary_op(operator.or_)
 
-    def XOR(self):
+    def XOR(self) -> None:
         self.binary_op(operator.xor)
 
     def read_variable(self, name: str) -> int:
@@ -151,44 +152,44 @@ class STACK_MACHINE:
             self.error(f"Variable '{name}' in uninitialized")
         return self.variables[index]
 
-    def SHR(self, val):
+    def SHR(self, val: int | str) -> None:
         if isinstance(val, str):
             val = self.read_variable(val)
         self.PUSH(self.POP() >> val)
 
-    def SHL(self, val):
+    def SHL(self, val=int | str) -> None:
         if isinstance(val, str):
             val = self.read_variable(val)
         self.PUSH(self.POP() >> val)
 
-    def EQ(self):
+    def EQ(self) -> None:
         self.binary_op(operator.eq)
 
-    def LT(self):
+    def LT(self) -> None:
         self.binary_op(operator.lt)
 
-    def GT(self):
+    def GT(self) -> None:
         self.binary_op(operator.gt)
 
-    def GE(self):
+    def GE(self) -> None:
         self.binary_op(operator.ge)
 
-    def LE(self):
+    def LE(self) -> None:
         self.binary_op(operator.le)
 
-    def NOT(self):
+    def NOT(self) -> None:
         a = self.POP()
         self.PUSH(operator.invert(a))
 
-    def INR(self):
+    def INR(self) -> None:
         a = self.POP()
         self.PUSH(a + 1)
 
-    def DCR(self):
+    def DCR(self) -> None:
         a = self.POP()
         self.PUSH(a - 1)
 
-    def check_label(self, val):
+    def check_label(self, val: str) -> None:
         if val not in self.labels:
             self.error("Label Error")
 
@@ -210,7 +211,7 @@ class STACK_MACHINE:
         if address_type == "memory":
             self.address[address] = a
 
-    def is_valid_address(self, val):
+    def is_valid_address(self, val: str) -> tuple[str, int]:
 
         if val.startswith("@A"):
             raw_index = val.removeprefix("@A")
@@ -240,10 +241,10 @@ class STACK_MACHINE:
 
         self.error("Invalid memory or variable address")
 
-    def HALT(self):
+    def HALT(self) -> None:
         self.quit()
 
-    def quit(self):
+    def quit(self) -> None:
         print("Evaluated value: ", self.address[self.SP - 1], "at address", self.SP - 1)
         print("Stack")
         show = 0
@@ -271,7 +272,7 @@ class STACK_MACHINE:
             print("No variables used")
         sys.exit()
 
-    def error(self, error_msg, code=None):
+    def error(self, error_msg: str, code: str | None = None) -> NoReturn:
         disp = ""
         match code:
             case "stack_overflow":
@@ -302,11 +303,11 @@ class Execution(STACK_MACHINE):
         self.execute()
 
     @property
-    def line_no(self):
+    def line_no(self) -> int:
         return self.parsed_instructions[self.PC][0]
 
     # map labels to their location in the list of instruction
-    def map_labels(self):
+    def map_labels(self) -> None:
         pos = 0
         while pos < self.no_of_instructions:
             instruction = self.parsed_instructions[pos]
@@ -318,7 +319,7 @@ class Execution(STACK_MACHINE):
                 self.labels[operand] = pos
             pos += 1
 
-    def execute(self):
+    def execute(self) -> None:
         # print("parsed_instructions: " ,self.parsed_instructions)
         while self.PC < self.no_of_instructions:
             instruction = self.parsed_instructions[self.PC]
