@@ -32,7 +32,7 @@ cd stack-machine
 Run`add.txt` file with `python stack_machine.py examples/add.txt` in the terminal:
 
 ```
-stack_size 10
+stack_size 3
 PUSH 10 
 PUSH 5 
 ADD 
@@ -40,6 +40,8 @@ HALT
 ```
 
 Output is `Evaluated value:  15.0 at address 0`
+
+![Execution Pipeline](images/stack.JPG)
 
 ### Visualization
 
