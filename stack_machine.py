@@ -16,8 +16,6 @@ class STACK_MACHINE:
         self.call_SP: int = 0
         self.no_of_var: int = 10
         self.variables: list[Any] = ["NaN"] * self.no_of_var
-        self.input_buffer: list[int] = []
-        self.output_buffer: list[int] = []
         self.labels: dict[str, int] = {}  # map of the position of each label
         self.PC: int = 0
 
@@ -63,7 +61,6 @@ class STACK_MACHINE:
         if self.SP >= self.stack_size:
             self.error("Stack overflow, pushing outside stack", "stack_overflow")
         self.address[self.SP] = value
-        self.input_buffer.append(value)
         self.inrSP()
 
     def POP(self) -> int:
@@ -72,7 +69,6 @@ class STACK_MACHINE:
         val = self.address[self.SP - 1]
         self.address[self.SP - 1] = "NaN"
         self.dcrSP()
-        self.output_buffer.append(val)
         return val
 
     def DUP(self) -> None:
