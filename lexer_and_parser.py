@@ -27,8 +27,6 @@ IMPORTANT PATTERNS:
 
 import re
 import sys
-# opcodes---------------------------------------------------------]
-# set of opcodes
 
 # these operations do not require operands
 noinput_operations = {
@@ -335,7 +333,7 @@ class Parser:
                 if not operand.isdigit():
                     self.error("Digit expected")
                 """Direct values are stored as floats"""
-                parsed_instructions.append((line_no, opcode, float(operand)))
+                parsed_instructions.append((line_no, opcode, int(operand)))
                 continue
 
             # ------------------------------------------------------------------------------

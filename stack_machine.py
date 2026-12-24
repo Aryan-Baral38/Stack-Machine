@@ -2,6 +2,7 @@
 import operator
 import sys
 from lexer_and_parser import lexer, Parser, get_filename
+from typing import Any
 
 
 class STACK_MACHINE:
@@ -9,11 +10,11 @@ class STACK_MACHINE:
         self.SP = 0
         # print("SIZE:" ,size)
         self.stack_size: int = size
-        self.address = ["NaN" for x in range(self.stack_size)]
-        self.call_stack = [0] * 10
+        self.address: list[Any] = ["NaN" for x in range(self.stack_size)]
+        self.call_stack: list[Any] = [0] * 10
         self.call_SP: int = 0
         self.no_of_var: int = 10
-        self.variables = ["NaN"] * self.no_of_var
+        self.variables: list[Any] = ["NaN"] * self.no_of_var
         self.input_buffer = []
         self.output_buffer = []
         self.labels = {}  # map of the position of each label
@@ -56,6 +57,8 @@ class STACK_MACHINE:
             self.PC = self.labels[arg_label] + 1
 
     def PUSH(self, value):
+        if isinstance(value, str) and value.startswith("@A"):
+            value = self.read_variable(value)
         if self.SP >= self.stack_size:
             self.error("Stack overflow, pushing outside stack", "stack_overflow")
         self.address[self.SP] = value
@@ -72,6 +75,8 @@ class STACK_MACHINE:
         return val
 
     def DUP(self):
+        if self.SP < 1:
+            self.error("Stack underflow, nothing to duplicate")
         self.PUSH(self.address[self.SP - 1])
 
     def SWAP(self):
@@ -138,32 +143,23 @@ class STACK_MACHINE:
     def XOR(self):
         self.binary_op(operator.xor)
 
-    def SHR(self, val):
+    def read_variable(self, name: str) -> int:
+        _, index = self.is_valid_address(name)
+        if not name.startswith("@A"):
+            self.error("Integer or Variable expected")
+        if self.variables[index] == "NaN":
+            self.error(f"Variable '{name}' in uninitialized")
+        return self.variables[index]
 
-        b = self.POP()
-        if val.isnumeric() and float(val).is_integer():
-            self.PUSH(operator.rshift(b, int(val)))
-            return
-        address_type, address = self.is_valid_address(val)
-        if self.variables[address] == "NaN":
-            self.error("variable uninitialized")
-        if address_type != "variable":
-            self.error("Integer or variable expected")
-        self.PUSH(operator.rshift(b, self.variables[address]))
-        return
+    def SHR(self, val):
+        if isinstance(val, str):
+            val = self.read_variable(val)
+        self.PUSH(self.POP() >> val)
 
     def SHL(self, val):
-        b = self.POP()
-        if val.isnumeric() and float(val).is_integer():
-            self.PUSH(operator.lshift(b, int(val)))
-            return
-        address_type, address = self.is_valid_address(val)
-        if self.variables[address] == "NaN":
-            self.error("variable uninitialized")
-        if address_type != "variable":
-            self.error("Integer or variable expected")
-        self.PUSH(operator.lshift(b, self.variables[address]))
-        return
+        if isinstance(val, str):
+            val = self.read_variable(val)
+        self.PUSH(self.POP() >> val)
 
     def EQ(self):
         self.binary_op(operator.eq)
