@@ -26,8 +26,10 @@ git clone [https://github.com/Aryan-Baral38/stack-machine.git]
 cd stack-machine
 ```
 
-### First Program 
+### First Program
+
 Run`add.txt` file with `python stack_machine.py examples/add.txt` in the terminal:
+
 ```
 stack_size 10
 PUSH 10 
@@ -35,9 +37,13 @@ PUSH 5
 ADD 
 HALT
 ```
+
 Output is `Evaluated value:  15.0 at address 0`
+
+### Visualization
+
+Or To create a visualization tracing each operation, run `python visualizer.py example/add.txt`. This will automatically create and open a visualizer trace the program step by step.
 
 Other example programs can be run in a similar way using
 
-`python stack_machine.py examples/<program_name.txt>` 
-
+`python stack_machine.py examples/<program_name.txt>`

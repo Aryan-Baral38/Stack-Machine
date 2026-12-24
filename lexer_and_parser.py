@@ -1,9 +1,4 @@
-# aa
-# todo
-# --write tests
-# --test edge cases
-#
-
+# lexer_and_parser.py
 """
 DEFINITIONS:
 
@@ -65,6 +60,7 @@ input_operations = {"SHR", "SHL", "PUSH", "STACK_SIZE"}
 control_flow = {"JMP", "JZ", "JNZ"}
 subroutine = {"CALL", "RET"}
 address_input_operation = {"STORE", "LOAD"}
+
 all_operations = set.union(
     noinput_operations,
     input_operations,
@@ -98,7 +94,7 @@ def get_filename(debugging=False):
         filename = "/workspaces/175494904/conj/testcode1.txt"
         # filename = "testcode2.txt"
         ##________________________________________
-    if not filename == "None":
+    if filename != "None":
         return filename
 
 
@@ -115,7 +111,7 @@ def lexer(filename):
             line = line.strip()
             line = line.split("//", 1)[0].rstrip()
 
-            if not line == "":
+            if line != "":
                 new_tokens = list(line.split())
                 # print("line read: ", new_tokens)
                 for i in range(len(new_tokens)):

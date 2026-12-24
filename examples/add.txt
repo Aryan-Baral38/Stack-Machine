@@ -1,5 +1,5 @@
-stack_size 10
-PUSH 10
-PUSH 5
-ADD
+stack_size 10 // stack
+PUSH 10       // [10]
+PUSH 5        // [10, 5]
+ADD           // [15]
 HALT

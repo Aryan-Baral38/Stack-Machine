@@ -1,0 +1,28 @@
+STACK_SIZE 100
+
+PUSH 7          // starting number 
+<LOOP>
+  DUP 
+  PUSH 1
+  EQ            // reached 1
+  JNZ <DONE>    
+
+  DUP           
+  PUSH 2
+  MOD 
+  JNZ <ODD>     // remainder 1 means odd  
+                // else if not odd then continmue 
+  DUP           
+  PUSH 2
+  DIV           // if even then divide by 2
+  JMP <lOOP>
+
+<ODD>
+  DUP           // odd: 3n + 1
+  PUSH 3        
+  MUL 
+  INR 
+  JMP <LOOP>
+
+<DONE>
+  HALT

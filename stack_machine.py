@@ -1,9 +1,4 @@
-#   -Variables
-#   -runtime error handling
-#   -Branching
-# To add:
-#   -sub-routines
-#   --print function
+# stack_machine.py
 import operator
 import sys
 from lexer_and_parser import lexer, Parser, get_filename
@@ -71,7 +66,7 @@ class STACK_MACHINE:
         if self.SP <= 0:
             self.error("Stack underflow", "stack_underflow")
         val = self.address[self.SP - 1]
-        self.address[self.SP - 1] = 0
+        self.address[self.SP - 1] = "NaN"
         self.dcrSP()
         self.output_buffer.append(val)
         return val

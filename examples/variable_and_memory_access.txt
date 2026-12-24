@@ -1,12 +1,14 @@
-stack_size 5
-PUSH 11
-STORE @a1
-PUSH 10
-PUSH 20
-DUP
-LOAD @a1 
-ADD
-STORE *0
-STORE @a1
-HLT
-
+//instruction     stack
+stack_size 10
+PUSH 11         //[11]
+STORE @a1       //[]   (@a1 = 11)
+PUSH 10         //[10]
+PUSH 20         //[10, 20]
+DUP             //[10, 20, 20]
+LOAD @a1        //[10, 20, 20, 11]
+ADD             //[10, 20, 31]
+STORE *0        //[31, 20]
+STORE @a1       //[31] (@a1 = 20)
+HALT
+// Final stack = [31]
+// @a1 = 20

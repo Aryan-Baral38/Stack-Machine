@@ -1,0 +1,20 @@
+STACK_SIZE 12
+
+PUSH 0          // term 1
+PUSH 1          // term 2
+
+PUSH 8          // 8 more terms to make
+STORE @a0
+
+<loop>
+    OVER        // copy the last two terms
+    OVER
+    ADD         // next term stays on the stack
+
+    LOAD @a0    // counter = counter - 1
+    DCR
+    DUP
+    STORE @a0
+    JNZ <loop>  // repeat until the counter is 0
+
+HALT

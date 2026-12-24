@@ -1,0 +1,4 @@
+// fibonacci series upto 10'th term, starting from memory address 0
+stack_size 15
+
+

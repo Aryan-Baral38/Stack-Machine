@@ -1,7 +1,8 @@
-STACK_SIZE 10
-PUSH 5
-DUP
-MUL
-PUSH 10
-ADD
+              // stack 
+STACK_SIZE 2  // []
+PUSH 5        // [5]
+DUP           // [5,5]
+MUL           // [25]
+PUSH 10       // [25,10]
+ADD           // [35]
 HALT

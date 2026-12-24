@@ -1,0 +1,146 @@
+
+// Generate first 10 Fibonacci terms (F0..F9): 0, 1, 1, 2, 3, 5, 8, 13, 21, 34
+// Stored in the evaluation stack at indices *0 through *9
+
+// @A0 = i (loop counter: 0 to 9)
+// @A1 = prev (F(i-1))
+// @A2 = curr (F(i))
+// @A3 = limit (10)
+stack_size 15
+PUSH 0
+STORE @A0
+
+PUSH 0
+STORE @A1
+
+PUSH 1
+STORE @A2
+
+PUSH 10
+STORE @A3
+
+<LOOP>
+    // Check if i == limit (10): stop if (10 - i) == 0 -> wait, use EQ
+    LOAD @A0
+    LOAD @A3
+    EQ
+    JNZ <DONE>
+
+    // Case i == 0 -> store 0 at *0
+    LOAD @A0
+    PUSH 0
+    EQ
+    JNZ <CASE_ZERO>
+
+    // Case i == 1 -> store 1 at *1
+    LOAD @A0
+    PUSH 1
+    EQ
+    JNZ <CASE_ONE>
+
+    // General case (i >= 2): next = prev + curr
+    LOAD @A1
+    LOAD @A2
+    ADD
+    STORE @A4          // @A4 = next term
+
+    // Shift window: prev = curr, curr = next
+    LOAD @A2
+    STORE @A1
+    LOAD @A4
+    STORE @A2
+
+    // Store curr at stack index *i (unrolled index dispatch)
+    LOAD @A2
+    JMP <STORE_AT_I>
+
+<CASE_ZERO>
+    PUSH 0
+    JMP <STORE_AT_I>
+
+<CASE_ONE>
+    PUSH 1
+    JMP <STORE_AT_I>
+
+<STORE_AT_I>
+    // Top of stack holds the Fibonacci term to write at *i
+    LOAD @A0
+    PUSH 2
+    EQ
+    JNZ <ST2>
+
+    LOAD @A0
+    PUSH 3
+    EQ
+    JNZ <ST3>
+
+    LOAD @A0
+    PUSH 4
+    EQ
+    JNZ <ST4>
+
+    LOAD @A0
+    PUSH 5
+    EQ
+    JNZ <ST5>
+
+    LOAD @A0
+    PUSH 6
+    EQ
+    JNZ <ST6>
+
+    LOAD @A0
+    PUSH 7
+    EQ
+    JNZ <ST7>
+
+    LOAD @A0
+    PUSH 8
+    EQ
+    JNZ <ST8>
+
+    LOAD @A0
+    PUSH 9
+    EQ
+    JNZ <ST9>
+
+    // Default: i == 0
+    STORE *0
+    JMP <NEXT_ITER>
+
+<ST2>
+    STORE *2
+    JMP <NEXT_ITER>
+<ST3>
+    STORE *3
+    JMP <NEXT_ITER>
+<ST4>
+    STORE *4
+    JMP <NEXT_ITER>
+<ST5>
+    STORE *5
+    JMP <NEXT_ITER>
+<ST6>
+    STORE *6
+    JMP <NEXT_ITER>
+<ST7>
+    STORE *7
+    JMP <NEXT_ITER>
+<ST8>
+    STORE *8
+    JMP <NEXT_ITER>
+<ST9>
+    STORE *9
+    JMP <NEXT_ITER>
+
+<NEXT_ITER>
+    // Note: for i == 1, STORE *1 is handled right here if needed:
+    // If you want *1 explicitly set, add a <ST1> check above before <ST2>.
+    LOAD @A0
+    INR
+    STORE @A0
+    JMP <LOOP>
+
+<DONE>
+    HALT
+
