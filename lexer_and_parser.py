@@ -117,12 +117,12 @@ def lexer(filename: str) -> list[Token]:
 class Parser:
     def __init__(self, tokens: list[Token]) -> None:
         # single token format: (token_no, line_no, col_no, atom)
-        self.tokens = tokens
-        self.no_of_tokens = len(tokens)
-        self.pos = 0
+        self.tokens: list[Token] = tokens
+        self.no_of_tokens: int = len(tokens)
+        self.pos: int = 0
         # to prevent changing stack size after initilaizaion
-        self.stack_size_given = False
-        self.stack_size = 0
+        self.stack_size_given: bool = False
+        self.stack_size: int = 0
 
     # returns an atom and advance the position
     def consume(self) -> str:
@@ -155,6 +155,7 @@ class Parser:
             return self.tokens[self.pos - 1][3]
         return ""
 
+    # generate errors if the current opcode is not recognized
     def opcode_recognized(self) -> None:
         atom = self.current_token[3]
         if not atom in all_operations:
@@ -180,7 +181,7 @@ class Parser:
         if not token:
             return ("invalid", None)
 
-        matches_var = re.search(r"^@a|A(\d+)$", token)
+        matches_var = re.search(r"^@A(\d+)$", token)
         matches_mem = re.search(r"^\*(\d+)$", token)
 
         if matches_var:
@@ -191,6 +192,8 @@ class Parser:
             return ("invalid", None)
 
     def error(self, error_msg: str, code: str = "None") -> NoReturn:
+        if not self.tokens:
+            sys.exit(f"Parse Error: {error_msg}")
         disp = ""
         line_no = self.current_token[1]
         col_no = self.current_token[2]
@@ -234,13 +237,13 @@ class Parser:
     def parse(self) -> list[Instruction]:
         if not "HALT" in [x[3] for x in self.tokens]:
             self.error("HALT not found", "no_halt")
-        parsed_instructions = []
+        parsed_instructions: list[Instruction] = []
 
         # main loop
         while self.pos < self.no_of_tokens:
-            atom = self.current_token[3].upper()
+            atom = self.current_token[3]
             line_no = self.current_token[1]
-            # print("curent atom: ", atom)
+
             # stack_size is the first instrucion
             if self.pos == 0 and atom != "STACK_SIZE":
                 self.error(
@@ -250,21 +253,17 @@ class Parser:
             # stack_size must have an integer operand
             # -----------------------------------------------------------------------------------
             if atom == "STACK_SIZE":
-                if self.stack_size_given == True or self.pos != 0:
+                if self.stack_size_given or self.pos != 0:
                     self.error("Stack Size cannot be changed", "throw_atom")
 
-                if not float(self.peek()).is_integer():
+                if not self.peek().isdigit() or int(self.peek()) == 0:
                     self.error("Invalid Stack Size", "throw_atom")
 
-                if self.stack_size_given == False:
-                    size_opcode = self.consume().upper()  # should be "STACK_SIZE"
-                    stack_size = self.consume()  # some int value
-                    parsed_instructions.append((line_no, size_opcode, int(stack_size)))
-                    self.stack_size_given = True
-                    self.stack_size = int(stack_size)
-                    continue
-                else:
-                    self.error("Stack invalid", "throw_atom")
+                opcode = self.consume()
+                self.stack_size = int(self.consume())
+                self.stack_size_given = True
+                parsed_instructions.append((line_no, opcode, self.stack_size))
+                continue
 
             is_a_label, label = self.is_label(atom)
             if is_a_label:
@@ -342,7 +341,11 @@ class Parser:
                 if self.current_atom is None:
                     break
                 next_atom = self.current_atom
-                if next_atom not in all_operations and not self.is_label(next_atom)[0]:
+                if (
+                    next_atom
+                    and next_atom not in all_operations
+                    and not self.is_label(next_atom)[0]
+                ):
                     self.error(f"'{next_atom}' is invalid")
                 parsed_instructions.append((line_no, opcode, None))
                 continue

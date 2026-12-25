@@ -1,6 +1,6 @@
 STACK_SIZE 10
 PUSH 10
-STORE @a0        
+STORE @a0  
 PUSH 0
 STORE @a1       
 PUSH 1

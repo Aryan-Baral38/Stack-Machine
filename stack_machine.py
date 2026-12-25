@@ -148,15 +148,20 @@ class STACK_MACHINE:
             self.error(f"Variable '{name}' in uninitialized")
         return self.variables[index]
 
+    def check_shift(self, val: int) -> int:
+        if val < 0:
+            self.error("Shift count cannot be negative")
+        return val
+
     def SHR(self, val: int | str) -> None:
         if isinstance(val, str):
             val = self.read_variable(val)
-        self.PUSH(self.POP() >> val)
+        self.PUSH(self.POP() >> self.check_shift(val))
 
     def SHL(self, val=int | str) -> None:
         if isinstance(val, str):
             val = self.read_variable(val)
-        self.PUSH(self.POP() >> val)
+        self.PUSH(self.POP() >> self.check_shift(val))
 
     def EQ(self) -> None:
         self.binary_op(operator.eq)
