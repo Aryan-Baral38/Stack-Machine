@@ -2,6 +2,12 @@
 
 A lightweight, stack-based programming language with a virtual machine and bytecode interpreter wirtten form scratch. It features a simple instruction set, zero-register architecture, label-based control flow, subroutine calls, and precise error reporting with line and column tracking.
 
+Write your own code:
+
+![Execution Pipeline](images/recursive_factorial.png)
+
+Visualize it:
+
 ![Execution Pipeline](images/stack_trace.JPG)
 ---
 
